@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>WebSocket Basic</title>
+	</head>
+	<body>
+		<h1>WebSocket Basic</h1>
+		<h2>測試連線</h2>
+		<h3>ws://localhost:8080/WebSocketBasic/ws/basic</h3>
+		<h3>ws://localhost:8080/WebSocketBasic/ws/chat</h3>
+		<hr />
+		
+		<h1>最簡單的 WebSocket 回音測試</h1>
+
+	    <p>
+	        這個案例只練習「連線、送出、接收、關閉」四件事。
+	    </p>
+	
+	
+	    <h2>操作步驟</h2>
+	    <ol>
+	        <li>按下「建立連線」</li>
+	        <li>輸入一段文字</li>
+	        <li>按下「送出訊息」</li>
+	        <li>觀察伺服器回傳的文字</li>
+	    </ol>
+	
+	    <hr>
+	
+	    <h2>WebSocket 測試</h2>
+	
+	    <p>
+	        目前狀態：
+	        <strong id="connectionStatus">
+	            尚未連線
+	        </strong>
+	    </p>
+	
+	    <button id="connectButton" type="button">
+	        建立連線
+	    </button>
+	
+	    <button id="disconnectButton"
+	            type="button"
+	            disabled>
+	        關閉連線
+	    </button>
+	
+	    <hr>
+	
+	    <label for="messageInput">
+	        要傳給伺服器的文字：
+	    </label>
+	
+	    <input id="messageInput"
+	           type="text"
+	           maxlength="100"
+	           placeholder="例如：Hello WebSocket"
+	           disabled>
+	
+	    <button id="sendButton"
+	            type="button"
+	            disabled>
+	        送出訊息
+	    </button>
+	
+	    <hr>
+	    <h2>事件紀錄</h2>
+	
+	    <button id="clearButton" type="button">
+	        清除
+	    </button>
+	
+	    <ul id="eventList">
+	        <li>
+	            尚無事件，請先建立連線。
+	        </li>
+	    </ul>
+	
+    </body>
+    
+    <!-- Javascript 程式 -->
+    <script>
+    	var socket = null;
+    	
+    	var connectButton = document.getElementById('connectButton');
+    	var disconnectButton = document.getElementById('disconnectButton');
+    	var sendButton = document.getElementById('sendButton');
+    	var eventList = document.getElementById('eventList'); 
+    	var clearButton = document.getElementById('clearButton');
+    	var messageInput = document.getElementById('messageInput');
+    	
+    	connectButton.onclick = function() {
+    		console.log('按下了[建立連線]');
+    		// 建立 socket 連線
+    		socket = new WebSocket('ws://localhost:8080/WebSocketBasic/ws/basic');
+    		
+    		// WebSocket 連線成功
+        	socket.onopen = function() {
+        		console.log('WebSocket 連線成功');
+        		connectButton.disabled = true;
+        		disconnectButton.disabled = false;
+        		sendButton.disabled = false;
+        		messageInput.disabled = false;
+        		// beforeend -> 最新在最下面
+        		// afterbegin -> 最新在最上面
+        		eventList.insertAdjacentHTML('afterbegin', '<li>WebSocket 連線成功</li>')
+        	};
+        	
+        	socket.onmessage = function(event) {
+        		console.log('收到伺服器傳來的訊息: ' + event.data);
+        		//eventList.innerHTML = event.data;
+        		eventList.insertAdjacentHTML('afterbegin', '<li>' + event.data + '</li>')
+        	};
+        	
+        	// WebSocket 關閉連線
+        	socket.onclose = function() {
+        		console.log('WebSocket 已關閉');
+        		connectButton.disabled = false;
+        		disconnectButton.disabled = true;
+        		sendButton.disabled = true;
+        		messageInput.disabled = true;
+        		//eventList.innerHTML = 'WebSocket 已關閉';
+        		eventList.insertAdjacentHTML('afterbegin', '<li>WebSocket 已關閉</li>')
+        	};
+    	};    	
+    	
+    	sendButton.onclick = function() {
+    		var message = messageInput.value;
+    		console.log('送出訊息: ' + message);
+    		socket.send(message);
+    	};
+    	
+    	disconnectButton.onclick = function() {
+    		console.log('按下了[關閉連線]');
+    		// 關閉連線
+    		socket.close();
+    	};
+    	
+    	clearButton.onclick = function() {
+    		console.log('按下了[清除]');
+    		eventList.innerHTML = '';
+    	};
+    	
+    
+    </script>
+    
+    
+</html>
