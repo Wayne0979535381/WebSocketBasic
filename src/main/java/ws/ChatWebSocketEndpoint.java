@@ -28,11 +28,18 @@ public class ChatWebSocketEndpoint {
 	// 將訊息傳給所有人
 	private void sendAll(String message) {
 		for(Session session : sessions) {
+			// 同步送出
+			/*
 			try {
 				session.getBasicRemote().sendText(message);
 			} catch (IOException e) {
 				e.printStackTrace();
+				System.out.println(session.getId() + "沒收到訊息, 錯誤原因:" + e.getMessage());
 			}
+			*/
+			// 非同步送出
+			session.getAsyncRemote().sendText(message);
+			
 		}
 	}
 	
